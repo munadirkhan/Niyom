@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Niyom Desk</title>
+  <link rel="stylesheet" href="/static/terminal.css?v=12">
+</head>
+<body>
+  <div class="desk" id="desk">
+    <header class="rail">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">Niyom</div>
+          <div class="brand-sub">Equity perp desk</div>
+        </div>
+      </div>
+      <div class="rail-meta">
+        <span class="pill" id="mode-pill">PAPER</span>
+        <span class="pill" id="status-pill">n/a</span>
+        <span class="pill sim-mark" id="sim-tape" hidden title="Synthetic book, not live PnL">SIM</span>
+        <span class="mono" id="run-id">run n/a</span>
+        <span class="mono" id="heartbeat">hb n/a</span>
+        <span class="mono" id="utc-clock">--:--:-- UTC</span>
+      </div>
+      <div class="rail-actions">
+        <button type="button" class="kill" id="kill-btn" aria-pressed="false">Kill switch armed</button>
+      </div>
+    </header>
+
+    <div class="agent-strip" id="agent-strip" aria-label="Agent heartbeats">
+      <div class="agent" data-agent="sentiment"><i class="dot" aria-hidden="true"></i><span>Sentiment</span><b class="mono" id="hb-sentiment">--:--:--</b><em id="last-sentiment">idle</em></div>
+      <div class="agent" data-agent="flow"><i class="dot" aria-hidden="true"></i><span>Flow</span><b class="mono" id="hb-flow">--:--:--</b><em id="last-flow">idle</em></div>
+      <div class="agent" data-agent="risk"><i class="dot" aria-hidden="true"></i><span>Risk</span><b class="mono" id="hb-risk">--:--:--</b><em id="last-risk">idle</em></div>
+      <div class="agent" data-agent="execution"><i class="dot" aria-hidden="true"></i><span>Execution</span><b class="mono" id="hb-execution">--:--:--</b><em id="last-execution">idle</em></div>
+    </div>
+
+    <div class="banner" id="banner" hidden></div>
+
+    <div class="workspace">
+      <aside class="tools" aria-label="Chart tools">
+        <div class="tool-group">
+          <div class="tool-label">Draw</div>
+          <button type="button" class="tool" data-tool="hline" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h14"/></svg>H-line</button>
+          <button type="button" class="tool" data-tool="trend" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13L14 3"/></svg>Trend</button>
+          <button type="button" class="tool" data-tool="rect" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9"/></svg>Rect</button>
+          <button type="button" class="tool" data-tool="measure" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12L13 4M3 12h3M13 4v3"/></svg>Measure</button>
+          <button type="button" class="tool quiet" id="clear-draw">Clear</button>
+        </div>
+        <div class="tool-group">
+          <div class="tool-label">Studies</div>
+          <button type="button" class="tool study" data-study="vwap" aria-pressed="true"><span>VWAP</span><em>ON</em></button>
+          <button type="button" class="tool study" data-study="volume" aria-pressed="true"><span>Volume</span><em>ON</em></button>
+          <button type="button" class="tool study" data-study="funding" aria-pressed="true"><span>Funding</span><em>ON</em></button>
+        </div>
+        <div class="tool-group levels-group">
+          <div class="tool-label">Agent levels</div>
+          <div class="level-list" id="level-list"></div>
+        </div>
+      </aside>
+
+      <main class="chart-stage">
+        <div class="chart-head">
+          <div class="symbols" id="symbol-tabs" role="tablist" aria-label="Symbols"></div>
+          <div class="chart-quote">
+            <span class="mono" id="q-mark">n/a</span>
+            <span class="mono muted" id="q-chg">n/a</span>
+            <span class="mono muted" id="q-fund">fund n/a</span>
+            <span class="mono muted" id="q-int">5m</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" role="img" aria-label="Price chart with agent and risk levels"></svg>
+          <div class="chart-readout mono" id="chart-readout" hidden></div>
+        </div>
+        <div class="decision-log" id="decision-log" aria-label="Decision log" tabindex="0"></div>
+      </main>
+
+      <aside class="cards" aria-label="Book cards">
+        <article class="card">
+          <div class="card-head">
+            <h2>Position</h2>
+            <span class="mono muted" id="pos-side">n/a</span>
+          </div>
+          <div class="pos-body">
+            <dl class="kv">
+              <div><dt>Size</dt><dd class="mono" id="pos-size">n/a</dd></div>
+              <div><dt>Entry</dt><dd class="mono" id="pos-entry">n/a</dd></div>
+              <div><dt>Unrealized</dt><dd class="mono" id="pos-upnl">n/a</dd></div>
+              <div><dt>Held / max</dt><dd class="mono" id="pos-hold">n/a</dd></div>
+            </dl>
+            <div class="exposure" aria-label="Name exposure versus max">
+              <svg id="exposure" viewBox="0 0 72 72" role="img" aria-label="Allocation donut"></svg>
+              <div class="exposure-meta">
+                <span class="mono" id="exp-weight">n/a</span>
+                <span class="muted" id="exp-cap">max n/a</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Signal</h2>
+            <span class="mono muted" id="sig-state">n/a</span>
+          </div>
+          <dl class="kv">
+            <div><dt>Sentiment bias</dt><dd class="mono" id="sig-sent">n/a</dd></div>
+            <div><dt>Flow bias</dt><dd class="mono" id="sig-flow">n/a</dd></div>
+            <div><dt>Conviction</dt><dd class="mono" id="sig-conv">n/a</dd></div>
+            <div><dt>Crowded score</dt><dd class="mono" id="sig-crowd">n/a</dd></div>
+          </dl>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Risk</h2>
+            <span class="mono muted" id="risk-state">n/a</span>
+          </div>
+          <dl class="kv">
+            <div><dt>Kill switch</dt><dd class="mono" id="r-kill">n/a</dd></div>
+            <div><dt>Daily loss used</dt><dd class="mono" id="r-loss">n/a</dd></div>
+            <div><dt>Max position</dt><dd class="mono" id="r-maxpos">n/a</dd></div>
+            <div><dt>Name weight</dt><dd class="mono" id="r-weight">n/a</dd></div>
+          </dl>
+        </article>
+
+        <article class="card equity-card">
+          <div class="card-head">
+            <h2>Session PnL</h2>
+            <span class="mono" id="eq-last">n/a</span>
+          </div>
+          <div class="eq-meta">
+            <span class="mono" id="eq-day">n/a</span>
+            <span class="mono muted" id="eq-equity">n/a</span>
+          </div>
+          <svg id="equity" viewBox="0 0 260 148" role="img" aria-label="Session equity"></svg>
+        </article>
+      </aside>
+    </div>
+
+    <section class="desk-bot" id="desk-bot" aria-label="Desk Bot">
+      <div class="desk-bot-head">
+        <span>Desk Bot</span>
+        <span class="mono muted" id="desk-bot-status">desk</span>
+      </div>
+      <div class="desk-bot-log" id="desk-bot-log" tabindex="0"></div>
+      <form class="desk-bot-form" id="desk-bot-form">
+        <input id="desk-bot-input" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="pause NVDA" aria-label="Desk Bot command">
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </div>
+  <script src="/static/terminal.js?v=12"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "niyom"
+version = "0.1.0"
+description = "Short-horizon multi-agent trading system for equity perpetual futures (pluggable adapters)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["vaderSentiment>=3.3"]  # everything else in the core is standard library
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.37", "pandas>=2.0"]
+ml = ["scikit-learn>=1.3", "numpy>=1.24"]  # Isolation Forest anomaly input (rules work without it)
+yfinance = ["yfinance>=0.2"]  # underlying-equity daily bars
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.setuptools.package-data]
+"src.db" = ["schema.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-q"
